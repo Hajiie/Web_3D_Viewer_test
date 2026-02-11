@@ -459,7 +459,8 @@ window.addEventListener('load', () => {
                 if (fcltsObjcId) {
                     console.log(`[DEBUG] Clicked object ID: "${fcltsObjcId}"`);
                     
-                    fetch(`http://localhost:3000/api/facility/${fcltsObjcId}`)
+                    // Use relative path for Vercel deployment
+                    fetch(`/api/facility/${fcltsObjcId}`)
                         .then(response => {
                             if (!response.ok) {
                                 if (response.status === 404) {

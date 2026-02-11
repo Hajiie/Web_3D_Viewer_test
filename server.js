@@ -6,14 +6,11 @@ const path = require('path');
 const app = express();
 const port = 3000;
 
-// 서버 실행
-// node server.js
-
 app.use(cors());
 
 // SQLite 데이터베이스 연결
-// 데이터베이스 파일명을 'test.db'로 가정합니다. 필요시 변경하세요.
-const dbPath = path.resolve(__dirname, 'test.db'); 
+// Vercel 등 서버리스 환경에서는 파일 시스템 경로가 다를 수 있으므로 process.cwd() 사용 권장
+const dbPath = path.join(process.cwd(), 'test.db');
 const db = new sqlite3.Database(dbPath, (err) => {
   if (err) {
     console.error('SQLite 연결 실패:', err.message);
@@ -44,7 +41,6 @@ app.get('/api/facility/:fclts_objc_id', async (req, res) => {
 
   try {
     // 1. fclts_objc_id -> fclts_objc_type_id 조회 (from cusl_bim_objt_id)
-    // PostgreSQL ($1) -> SQLite (?)
     const objtTypeIdRows = await query('SELECT fclts_objc_type_id FROM cusl_bim_objt_id WHERE fclts_objc_id = ?', [fclts_objc_id]);
 
     if (objtTypeIdRows.length === 0) {
@@ -115,6 +111,11 @@ app.get('/api/facility/:fclts_objc_id', async (req, res) => {
   }
 });
 
-app.listen(port, () => {
-  console.log(`서버가 http://localhost:${port} 에서 실행 중입니다.`);
-});
+// 로컬 실행 시에만 listen
+if (require.main === module) {
+  app.listen(port, () => {
+    console.log(`서버가 http://localhost:${port} 에서 실행 중입니다.`);
+  });
+}
+
+module.exports = app;
