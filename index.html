@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Viewer with Three.js</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="main-container">
+        <div id="viewer-container">
+            <div id="file-input-container"><input type="file" id="file-input"></div>
+            <div id="loading-overlay">
+                <div id="progress-container"><div id="progress-bar"></div></div>
+                <div id="progress-text">Loading...</div>
+            </div>
+            <canvas id="viewer"></canvas>
+        </div>
+        <div id="sidebar">
+            <button class="accordion-header">사면정보</button>
+            <div class="accordion-content">
+                <div class="info-row"><span class="info-key">시설물 통합 ID</span><span class="info-value" id="info-intg-id1">-</span></div>
+                <div class="info-row"><span class="info-key">시설물안전법 대상(FMS)</span>
+                    <span class="info-value radio-group">
+                        <label><input type="radio" name="fms-target" value="yes"> Yes</label>
+                        <label><input type="radio" name="fms-target" value="no" checked> No</label>
+                    </span>
+                </div>
+                <div class="info-row"><span class="info-key">관찰대상</span>
+                    <span class="info-value radio-group">
+                        <label><input type="radio" name="obsrv-target" value="yes"> Yes</label>
+                        <label><input type="radio" name="obsrv-target" value="no" checked> No</label>
+                    </span>
+                </div>
+                <div class="info-row"><span class="info-key">내진설계적용유무</span>
+                    <span class="info-value radio-group">
+                        <label><input type="radio" name="dsgng-aply" value="yes"> Yes</label>
+                        <label><input type="radio" name="dsgng-aply" value="no" checked> No</label>
+                    </span>
+                </div>
+            </div>
+            <button class="accordion-header">관할정보</button>
+            <div class="accordion-content">
+                <div class="info-row"><span class="info-key">시설물 통합 ID</span><span class="info-value" id="info-intg-id2">-</span></div>
+                <div class="info-row"><span class="info-key">관할본부</span><span class="info-value" id="info-hdqr">-</span></div>
+                <div class="info-row"><span class="info-key">관할지사</span><span class="info-value" id="info-mtnof">-</span></div>
+                <div class="info-row"><span class="info-key">노선</span><span class="info-value" id="info-route-cd">-</span></div>
+                <div class="info-row"><span class="info-key">주행방향</span><span class="info-value" id="info-drve-drct">-</span></div>
+                <div class="info-row"><span class="info-key">GPS시점 X좌표</span><span class="info-value" id="info-stpnt-xcord">-</span></div>
+                <div class="info-row"><span class="info-key">GPS시점 Y좌표</span><span class="info-value" id="info-stpnt-ycord">-</span></div>
+                <div class="info-row"><span class="info-key">GPS종점 X좌표</span><span class="info-value" id="info-edpnt-xcord">-</span></div>
+                <div class="info-row"><span class="info-key">GPS종점 Y좌표</span><span class="info-value" id="info-edpnt-ycord">-</span></div>
+                <div class="info-row"><span class="info-key">행정동(시점)</span><span class="info-value" id="info-stpnt-cd">-</span></div>
+                <div class="info-row"><span class="info-key">행정동(종점)</span><span class="info-value" id="info-edpnt-cd">-</span></div>
+                <div class="info-row"><span class="info-key">일일교통량</span><span class="info-value" id="info-daly-trfv">-</span></div>
+                <div class="info-row"><span class="info-key">차로수</span><span class="info-value" id="info-crgw-cnt">-</span></div>
+            </div>
+            <button class="accordion-header">특성정보</button>
+            <div class="accordion-content">
+                <div class="info-row"><span class="info-key">시설물 통합 ID</span><span class="info-value" id="info-intg-id3">-</span></div>
+                <div class="info-row"><span class="info-key">높이(m)</span><span class="info-value" id="info-slp-height">-</span></div>
+                <div class="info-row"><span class="info-key">횡단선형요소</span><span class="info-value" id="info-plne-fgrne">-</span></div>
+                <div class="info-row"><span class="info-key">종단형요소</span><span class="info-value" id="info-lngtd-fgrne">-</span></div>
+                <div class="info-row"><span class="info-key">연장(m)</span><span class="info-value" id="info-slp-extns">-</span></div>
+                <div class="info-row"><span class="info-key">경사</span><span class="info-value" id="info-slop-val">-</span></div>
+                <div class="info-row"><span class="info-key">도로와 이격거리</span><span class="info-value" id="info-slp-spds">-</span></div>
+                <div class="info-row"><span class="info-key">경사방향</span><span class="info-value" id="info-slp-drct">-</span></div>
+                <div class="info-row"><span class="info-key">비탈면분류</span><span class="info-value" id="info-slp-type">-</span></div>
+                <div class="info-row"><span class="info-key">상부자연비탈면요소</span><span class="info-value" id="info-upslp-tpgr">-</span></div>
+                <div class="info-row"><span class="info-key">상부자연비탈면경사</span><span class="info-value" id="info-upslp-slop">-</span></div>
+                <div class="info-row"><span class="info-key">소단개수(N)</span><span class="info-value" id="info-stps-cnt">-</span></div>
+                <div class="info-row"><span class="info-key">상부개발형태</span><span class="info-value" id="info-strc-type">-</span></div>
+                <div class="info-row"><span class="info-key">상부구조물거리</span><span class="info-value" id="info-strc-dstne">-</span></div>
+                <div class="info-row"><span class="info-key">집수지형</span><span class="info-value" id="info-ctmt-tpgr">-</span></div>
+                <div class="info-row"><span class="info-key">용수발생여부</span>
+                    <span class="info-value radio-group">
+                        <label><input type="radio" name="srwt-ocrn" value="yes"> Yes</label>
+                        <label><input type="radio" name="srwt-ocrn" value="no" checked> No</label>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="bottom-panel">
+        <div class="tab-container">
+            <button class="tab-button active" data-target="maintenance-history">유지관리 이력</button>
+            <button class="tab-button" data-target="facility-info">시설정보</button>
+        </div>
+        <div class="tab-content-container">
+            <div id="maintenance-history" class="main-tab-content active">
+                <div class="maintenance-panels-wrapper">
+                    <!-- main.js에서 동적으로 채워질 영역 -->
+                </div>
+            </div>
+            <div id="facility-info" class="main-tab-content">
+                <div id="facility-info-content">
+                    <div class="sub-tab-container">
+                        <button class="sub-tab-button active" data-target="facility-ground-anchor">그라운드 앵커</button>
+                        <button class="sub-tab-button" data-target="facility-rock-bolt">락볼트</button>
+                        <button class="sub-tab-button" data-target="facility-nail">네일</button>
+                        <button class="sub-tab-button" data-target="facility-inspection">점검시설</button>
+                        <button class="sub-tab-button" data-target="facility-rockfall">낙석방지시설</button>
+                        <button class="sub-tab-button" data-target="facility-drainage">배수시설</button>
+                        <button class="sub-tab-button" data-target="facility-reinforcement">보강공법</button>
+                    </div>
+                    <div class="sub-tab-content-container">
+                        <!-- 그라운드 앵커 (grac) -->
+                        <div id="facility-ground-anchor" class="sub-tab-content active">
+                            <div class="info-row"><span class="info-key">그라운드앵커ID</span><span class="info-value" id="grac-fclts-ga">-</span></div>
+                            <div class="info-row"><span class="info-key">원도급업체명</span><span class="info-value" id="grac-upcn-crpr-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">하도급업체명</span><span class="info-value" id="grac-sbcn-crpr-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">시공년도</span><span class="info-value" id="grac-cvar-year">-</span></div>
+                            <div class="info-row"><span class="info-key">규격명</span><span class="info-value" id="grac-stnds-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">시공이음부수</span><span class="info-value" id="grac-cvar-cnpt-cnt">-</span></div>
+                            <div class="info-row"><span class="info-key">기기중량</span><span class="info-value" id="grac-insr-wigt">-</span></div>
+                            <div class="info-row"><span class="info-key">기기외형가로길이</span><span class="info-value" id="grac-insr-aprn-width-lngt">-</span></div>
+                            <div class="info-row"><span class="info-key">접선길이</span><span class="info-value" id="grac-tngt-lngt">-</span></div>
+                            <div class="info-row"><span class="info-key">데이터수</span><span class="info-value" id="grac-data-cnt">-</span></div>
+                            <div class="info-row"><span class="info-key">강판길이</span><span class="info-value" id="grac-stsh-lngt">-</span></div>
+                            <div class="info-row"><span class="info-key">데이터길이</span><span class="info-value" id="grac-ta-lngt">-</span></div>
+                            <div class="info-row"><span class="info-key">관리일련번호</span><span class="info-value" id="grac-mgmt-seq">-</span></div>
+                            <div class="info-row"><span class="info-key">제조업체명</span><span class="info-value" id="grac-mnfn-crpr-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">공급업체명</span><span class="info-value" id="grac-supl-crpr-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">주요공법명</span><span class="info-value" id="grac-essn-mtoc-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">사용여부</span>
+                                <span class="info-value radio-group">
+                                    <label><input type="radio" name="grac-use-yn" value="yes"> Yes</label>
+                                    <label><input type="radio" name="grac-use-yn" value="no" checked> No</label>
+                                </span>
+                            </div>
+                        </div>
+                        <!-- 락볼트 (robo) -->
+                        <div id="facility-rock-bolt" class="sub-tab-content">
+                            <div class="info-row"><span class="info-key">락볼트ID</span><span class="info-value" id="robo-fclts-rb">-</span></div>
+                            <div class="info-row"><span class="info-key">원도급업체명</span><span class="info-value" id="robo-upcn-crpr-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">하도급업체명</span><span class="info-value" id="robo-sbcn-crpr-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">시설물시공년도</span><span class="info-value" id="robo-fclts-cstr-year">-</span></div>
+                            <div class="info-row"><span class="info-key">제조업체명</span><span class="info-value" id="robo-mnfn-crpr-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">공급업체명</span><span class="info-value" id="robo-supl-crpr-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">주요공법명</span><span class="info-value" id="robo-essn-mtoc-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">락볼트재질명</span><span class="info-value" id="robo-rckbt-qlmt-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">사용수</span><span class="info-value" id="robo-use-cnt">-</span></div>
+                            <div class="info-row"><span class="info-key">총길이</span><span class="info-value" id="robo-tot-lngt">-</span></div>
+                            <div class="info-row"><span class="info-key">규격값</span><span class="info-value" id="robo-stnds-val">-</span></div>
+                            <div class="info-row"><span class="info-key">규격직경값</span><span class="info-value" id="robo-stnds-dmtr-val">-</span></div>
+                            <div class="info-row"><span class="info-key">부품명</span><span class="info-value" id="robo-cmpn-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">사용여부</span>
+                                <span class="info-value radio-group">
+                                    <label><input type="radio" name="robo-use-yn" value="yes"> Yes</label>
+                                    <label><input type="radio" name="robo-use-yn" value="no" checked> No</label>
+                                </span>
+                            </div>
+                        </div>
+                        <!-- 네일 (nail) -->
+                        <div id="facility-nail" class="sub-tab-content">
+                            <div class="info-row"><span class="info-key">네일ID</span><span class="info-value" id="nail-fclts-na">-</span></div>
+                            <div class="info-row"><span class="info-key">원도급업체명</span><span class="info-value" id="nail-upcn-crpr-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">하도급업체명</span><span class="info-value" id="nail-sbcn-crpr-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">시설물시공년도</span><span class="info-value" id="nail-fclts-cstr-year">-</span></div>
+                            <div class="info-row"><span class="info-key">제조업체명</span><span class="info-value" id="nail-mnfn-crpr-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">공급업체명</span><span class="info-value" id="nail-supl-crpr-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">주요공법명</span><span class="info-value" id="nail-essn-mtoc-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">네일재질명</span><span class="info-value" id="nail-nail-qlmt-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">사용수</span><span class="info-value" id="nail-use-cnt">-</span></div>
+                            <div class="info-row"><span class="info-key">총길이</span><span class="info-value" id="nail-tot-lngt">-</span></div>
+                            <div class="info-row"><span class="info-key">규격값</span><span class="info-value" id="nail-stnds-val">-</span></div>
+                            <div class="info-row"><span class="info-key">규격직경값</span><span class="info-value" id="nail-stnds-dmtr-val">-</span></div>
+                            <div class="info-row"><span class="info-key">부품명</span><span class="info-value" id="nail-cmpn-nm">-</span></div>
+                            <div class="info-row"><span class="info-key">사용여부</span>
+                                <span class="info-value radio-group">
+                                    <label><input type="radio" name="nail-use-yn" value="yes"> Yes</label>
+                                    <label><input type="radio" name="nail-use-yn" value="no" checked> No</label>
+                                </span>
+                            </div>
+                        </div>
+                        <!-- 점검시설 (infa) -->
+                        <div id="facility-inspection" class="sub-tab-content">
+                            <div class="info-row"><span class="info-key">점검시설ID</span><span class="info-value" id="infa-fclts-if">-</span></div>
+                            <div class="info-row"><span class="info-key">전면점검로유무</span>
+                                <span class="info-value radio-group">
+                                    <label><input type="radio" name="infa-alfc-inro-xn" value="yes"> Yes</label>
+                                    <label><input type="radio" name="infa-alfc-inro-xn" value="no" checked> No</label>
+                                </span>
+                            </div>
+                            <div class="info-row"><span class="info-key">전면점검로수</span><span class="info-value" id="infa-alfc-inro-cnt">-</span></div>
+                            <div class="info-row"><span class="info-key">전면점검로길이</span><span class="info-value" id="infa-alfc-inro-lngt">-</span></div>
+                            <div class="info-row"><span class="info-key">측면점검로유무</span>
+                                <span class="info-value radio-group">
+                                    <label><input type="radio" name="infa-side-inro-xn" value="yes"> Yes</label>
+                                    <label><input type="radio" name="infa-side-inro-xn" value="no" checked> No</label>
+                                </span>
+                            </div>
+                            <div class="info-row"><span class="info-key">개소측면점검로수</span><span class="info-value" id="infa-place-side-inro-cnt">-</span></div>
+                            <div class="info-row"><span class="info-key">연장측면점검로수</span><span class="info-value" id="infa-extns-side-inro-cnt">-</span></div>
+                        </div>
+                        <!-- 낙석방지시설 (fapr) -->
+                        <div id="facility-rockfall" class="sub-tab-content">
+                            <div class="info-row"><span class="info-key">낙석방지시설ID</span><span class="info-value" id="fapr-fclts-fp">-</span></div>
+                            <div class="info-row"><span class="info-key">낙석방지망유무</span>
+                                <span class="info-value radio-group">
+                                    <label><input type="radio" name="fapr-rksl-prnt-xn" value="yes"> Yes</label>
+                                    <label><input type="radio" name="fapr-rksl-prnt-xn" value="no" checked> No</label>
+                                </span>
+                            </div>
+                            <div class="info-row"><span class="info-key">낙석방지망면적</span><span class="info-value" id="fapr-rksl-prnt-sqms">-</span></div>
+                            <div class="info-row"><span class="info-key">낙석방지울타리유무</span>
+                                <span class="info-value radio-group">
+                                    <label><input type="radio" name="fapr-rksl-prvn-fnce-xn" value="yes"> Yes</label>
+                                    <label><input type="radio" name="fapr-rksl-prvn-fnce-xn" value="no" checked> No</label>
+                                </span>
+                            </div>
+                            <div class="info-row"><span class="info-key">낙석방지울타리높이</span><span class="info-value" id="fapr-rksl-prvn-fnce-hght">-</span></div>
+                            <div class="info-row"><span class="info-key">낙석방지울타리연장값</span><span class="info-value" id="fapr-rksl-prvn-fnce-extns-val">-</span></div>
+                            <div class="info-row"><span class="info-key">낙석방지울타리시점값</span><span class="info-value" id="fapr-rksl-prvn-fnce-stpnt-val">-</span></div>
+                        </div>
+                        <!-- 배수시설 (drfa) -->
+                        <div id="facility-drainage" class="sub-tab-content">
+                            <div class="info-row"><span class="info-key">배수시설ID</span><span class="info-value" id="drfa-fclts-df">-</span></div>
+                            <div class="info-row"><span class="info-key">산마루측구 유무</span>
+                                <span class="info-value radio-group">
+                                    <label><input type="radio" name="drfa-rwh-xn" value="yes"> Yes</label>
+                                    <label><input type="radio" name="drfa-rwh-xn" value="no" checked> No</label>
+                                </span>
+                            </div>
+                            <div class="info-row"><span class="info-key">산마루측구 연장</span><span class="info-value" id="drfa-rwh-list">-</span></div>
+                            <div class="info-row"><span class="info-key">소단측구 유무</span>
+                                <span class="info-value radio-group">
+                                    <label><input type="radio" name="drfa-stps-gutr-xn" value="yes"> Yes</label>
+                                    <label><input type="radio" name="drfa-stps-gutr-xn" value="no" checked> No</label>
+                                </span>
+                            </div>
+                            <div class="info-row"><span class="info-key">소단측구 연장</span><span class="info-value" id="drfa-stps-gutr-list">-</span></div>
+                            <div class="info-row"><span class="info-key">비탈면도수로 유무</span>
+                                <span class="info-value radio-group">
+                                    <label><input type="radio" name="drfa-slp-wtcv-xn" value="yes"> Yes</label>
+                                    <label><input type="radio" name="drfa-slp-wtcv-xn" value="no" checked> No</label>
+                                </span>
+                            </div>
+                            <div class="info-row"><span class="info-key">비탈면도수로 연장</span><span class="info-value" id="drfa-slp-wtcv-list">-</span></div>
+                            <div class="info-row"><span class="info-key">수평배수공 유무</span>
+                                <span class="info-value radio-group">
+                                    <label><input type="radio" name="drfa-ctmt-rchl-xn" value="yes"> Yes</label>
+                                    <label><input type="radio" name="drfa-ctmt-rchl-xn" value="no" checked> No</label>
+                                </span>
+                            </div>
+                            <div class="info-row"><span class="info-key">천공수</span><span class="info-value" id="drfa-drho-cnt">-</span></div>
+                            <div class="info-row"><span class="info-key">천공 연장</span><span class="info-value" id="drfa-drho-extns-lngt">-</span></div>
+                        </div>
+                        <!-- 보강공법 (reme) -->
+                        <div id="facility-reinforcement" class="sub-tab-content">
+                            <div class="info-row"><span class="info-key">보강공법ID</span><span class="info-value" id="reme-fclts-rf">-</span></div>
+                            <div class="info-row"><span class="info-key">보강공법 유무</span>
+                                <span class="info-value radio-group">
+                                    <label><input type="radio" name="reme-rnfr-mtoc-xn" value="yes"> Yes</label>
+                                    <label><input type="radio" name="reme-rnfr-mtoc-xn" value="no" checked> No</label>
+                                </span>
+                            </div>
+                            <div class="info-row"><span class="info-key">보강공법</span><span class="info-value" id="reme-rnfr-mtoc-cd">-</span></div>
+                            <div class="info-row"><span class="info-key">보강공법기본</span><span class="info-value" id="reme-rnfr-mtoc-basc-cd">-</span></div>
+                            <div class="info-row"><span class="info-key">보강공법상세내용</span><span class="info-value" id="reme-rnfr-mtoc-detl-ctnt">-</span></div>
+                            <div class="info-row"><span class="info-key">옹벽공 유무</span>
+                                <span class="info-value radio-group">
+                                    <label><input type="radio" name="reme-rewh-xn" value="yes"> Yes</label>
+                                    <label><input type="radio" name="reme-rewh-xn" value="no" checked> No</label>
+                                </span>
+                            </div>
+                            <div class="info-row"><span class="info-key">옹벽공법코드</span><span class="info-value" id="reme-rtnwl-mtoc-cd">-</span></div>
+                            <div class="info-row"><span class="info-key">옹벽공법기본코드</span><span class="info-value" id="reme-rtnwl-mtoc-basc-cd">-</span></div>
+                            <div class="info-row"><span class="info-key">옹벽공법상세내용</span><span class="info-value" id="reme-rtnwl-mtoc-detl-ctnt">-</span></div>
+                            <div class="info-row"><span class="info-key">보호공사 유무</span>
+                                <span class="info-value radio-group">
+                                    <label><input type="radio" name="reme-ptct-cnstn-xn" value="yes"> Yes</label>
+                                    <label><input type="radio" name="reme-ptct-cnstn-xn" value="no" checked> No</label>
+                                </span>
+                            </div>
+                            <div class="info-row"><span class="info-key">보호공법</span><span class="info-value" id="reme-ptct-mtoc-cd">-</span></div>
+                            <div class="info-row"><span class="info-key">보호공법기본</span><span class="info-value" id="reme-ptct-mtoc-basc-cd">-</span></div>
+                            <div class="info-row"><span class="info-key">보호공법상세내용</span><span class="info-value" id="reme-ptct-mtoc-detl-ctnt">-</span></div>
+                            <div class="info-row"><span class="info-key">녹화공 유무</span>
+                                <span class="info-value radio-group">
+                                    <label><input type="radio" name="reme-grwrk-xn" value="yes"> Yes</label>
+                                    <label><input type="radio" name="reme-grwrk-xn" value="no" checked> No</label>
+                                </span>
+                            </div>
+                            <div class="info-row"><span class="info-key">녹화공법</span><span class="info-value" id="reme-rcrdg-mtoc-cd">-</span></div>
+                            <div class="info-row"><span class="info-key">녹화공법기본</span><span class="info-value" id="reme-rcrdg-mtoc-basc-cd">-</span></div>
+                            <div class="info-row"><span class="info-key">녹화공법상세내용</span><span class="info-value" id="reme-rcrdg-mtoc-detl-ctnt">-</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 점검 이력 추가 모달 -->
+    <div id="add-inspection-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>새 점검 이력 추가</h2>
+                <button class="close-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-tab-container">
+                    <button class="modal-tab-button active" data-target="daily-inspection-form">일상점검</button>
+                    <button class="modal-tab-button" data-target="regular-inspection-form">정기점검</button>
+                </div>
+                <div class="modal-tab-content-container">
+                    <form id="daily-inspection-form" class="modal-tab-content active">
+                        <div class="form-row"><label>점검일</label><input type="text" data-key="ispc_dates" placeholder="YYYYMMDD"></div>
+                        <div class="form-row"><label>점검자</label><input type="text" data-key="inpc_emno"></div>
+                        <div class="form-row"><label>비탈면상태</label><input type="text" data-key="slp_stat_cd"></div>
+                        <div class="form-row"><label>점검결과</label><textarea data-key="slp_ispc_rslt_ctnt"></textarea></div>
+                        <div class="form-row"><label>점검자소견</label><textarea data-key="inpc_opin_ctnt"></textarea></div>
+                        <div class="form-row"><label>조치내역</label><textarea data-key="slp_ispc_rslt_task"></textarea></div>
+                        <div class="form-row"><label>점검필요여부</label><div class="radio-group"><label><input type="radio" name="ispc_ncsr_yn" value="Y">Yes</label><label><input type="radio" name="ispc_ncsr_yn" value="N" checked>No</label></div></div>
+                        <div class="form-row"><label>계측기점검여부</label><div class="radio-group"><label><input type="radio" name="meas_ispc_yn" value="Y">Yes</label><label><input type="radio" name="meas_ispc_yn" value="N" checked>No</label></div></div>
+                    </form>
+                    <form id="regular-inspection-form" class="modal-tab-content">
+                        <div class="form-row"><label>점검시작일자</label><input type="text" data-key="ispc_strt_dates" placeholder="YYYYMMDD"></div>
+                        <div class="form-row"><label>점검기관</label><input type="text" data-key="ispc_inst_cd"></div>
+                        <div class="form-row"><label>점검기관상세</label><input type="text" data-key="ispc_inst_detl_ctnt"></div>
+                        <div class="form-row"><label>점검자명</label><input type="text" data-key="inpc_nm"></div>
+                        <div class="form-row"><label>점검기간일수</label><input type="text" data-key="ispc_term_days"></div>
+                        <div class="form-row"><label>상태평가등급</label><input type="text" data-key="stat_eval_grad_cd"></div>
+                        <div class="form-row"><label>안전성평가등급</label><input type="text" data-key="saft_eval_grad_cd"></div>
+                        <div class="form-row"><label>종합평가등급</label><input type="text" data-key="ovrl_eval_grad_cd"></div>
+                        <div class="form-row"><label>사면점검결과</label><textarea data-key="slp_ispc_rslt_ctnt"></textarea></div>
+                        <div class="form-row"><label>담당자소견</label><textarea data-key="ispc_prch_opin_ctnt"></textarea></div>
+                        <div class="form-row"><label>붕괴징후 점검</label><textarea data-key="ispc_cllps_sign_ctnt"></textarea></div>
+                        <div class="form-row"><label>붕괴현황 점검</label><textarea data-key="ispc_cllps_stat_ctnt"></textarea></div>
+                        <div class="form-row"><label>보강시설 점검</label><textarea data-key="ispc_rinfc_fclt_ctnt"></textarea></div>
+                        <div class="form-row"><label>보호시설 점검</label><textarea data-key="ispc_protc_fclt_ctnt"></textarea></div>
+                        <div class="form-row"><label>안전시설 점검</label><textarea data-key="ispc_safe_fclt_ctnt"></textarea></div>
+                        <div class="form-row"><label>녹화시설 점검</label><textarea data-key="ispc_grnw_fclt_ctnt"></textarea></div>
+                        <div class="form-row"><label>배수시설 점검</label><textarea data-key="ispc_drain_fclt_ctnt"></textarea></div>
+                        <div class="form-row"><label>기타 점검</label><textarea data-key="ispc_etc_spct_ctnt"></textarea></div>
+                    </form>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-inspection-btn">취소</button>
+                <button id="confirm-inspection-btn">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>

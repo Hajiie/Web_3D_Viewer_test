@@ -1,0 +1,28 @@
+{
+  "name": "3d-viewer-project-threejs",
+  "version": "1.0.0",
+  "description": "A web-based 3D file viewer using Three.js",
+  "main": "main.js",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "serve": "vite preview"
+  },
+  "keywords": [
+    "3d",
+    "viewer",
+    "three.js"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "sqlite3": "^5.1.7",
+    "three": "^0.158.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.158.2",
+    "vite": "^5.0.0"
+  }
+}

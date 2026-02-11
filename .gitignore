@@ -1,0 +1,60 @@
+# node_modules
+node_modules/
+# jetbrains IDEs
+.idea/
+# macOS files
+.DS_Store
+# log files
+*.log
+# build output
+dist/
+build/
+# environment variables
+.env
+# npm debug files
+npm-debug.log*
+# yarn integrity file
+.yarn-integrity
+# coverage directory
+coverage/
+# temporary files
+tmp/
+temp/           
+# lock files
+package-lock.json
+yarn.lock
+.pnpm-lock.yaml
+# editor directories and files
+.vscode/
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+# test output
+test-output/
+# compiled source files
+*.class
+*.dll
+*.exe
+*.obj
+*.so
+# backup files
+*~.bak
+*.swp   
+*.swo
+# dependency directories
+jspm_packages/
+# TypeScript cache
+*.tsbuildinfo
+# SvelteKit build files
+.svelte-kit/    
+# SQL database files
+*.sqlite
+*.sqlite3
+*.sql
+# vscode settings
+.vscode/settings.json
+# JetBrains IDEs
+*.iml
+# Firebase cache
+.firebase/
